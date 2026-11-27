@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Внетабличное деление</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    text-align: center;
+    color: #4a3f8a;
+    font-size: 2em;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 1.1em;
+    margin-bottom: 30px;
+  }
+
+  .menu-btn {
+    display: block;
+    width: 100%;
+    padding: 22px;
+    margin: 12px 0;
+    font-size: 1.3em;
+    font-weight: bold;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+  }
+
+  .menu-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .menu-btn:active { transform: translateY(0); }
+
+  .btn-level1 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .btn-level2 { background: linear-gradient(135deg, #fa709a, #fee140); }
+  .btn-level3 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+  .btn-back { background: linear-gradient(135deg, #667eea, #764ba2); font-size: 1em; padding: 14px; margin-top: 20px; }
+  .btn-check { background: linear-gradient(135deg, #43e97b, #38f9d7); color: #333; }
+  .btn-next { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .btn-restart { background: linear-gradient(135deg, #fa709a, #fee140); color: #333; }
+
+  .progress {
+    text-align: center;
+    font-size: 1.1em;
+    color: #666;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #43e97b, #38f9d7);
+    border-radius: 6px;
+    transition: width 0.4s;
+  }
+
+  .example-card {
+    background: #f8f9ff;
+    border: 3px solid #e0e0ff;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 20px;
+  }
+
+  .example-title {
+    font-size: 2.2em;
+    text-align: center;
+    color: #4a3f8a;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .decomposition {
+    text-align: center;
+    font-size: 1.4em;
+    color: #555;
+    margin: 15px 0;
+  }
+
+  .decomposition span {
+    color: #4a3f8a;
+    font-weight: bold;
+  }
+
+  .options {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .option-btn {
+    padding: 18px 35px;
+    font-size: 1.5em;
+    font-weight: bold;
+    border: 3px solid #ddd;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 100px;
+  }
+
+  .option-btn:hover { border-color: #667eea; background: #f0f0ff; }
+  .option-btn.correct { background: #43e97b; border-color: #43e97b; color: white; }
+  .option-btn.wrong { background: #ff6b6b; border-color: #ff6b6b; color: white; }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 1.3em;
+    flex-wrap: wrap;
+  }
+
+  .input-row input {
+    width: 80px;
+    padding: 10px;
+    font-size: 1.1em;
+    text-align: center;
+    border: 3px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-row input:focus { border-color: #667eea; }
+  .input-row input.correct { border-color: #43e97b; background: #e8fff0; }
+  .input-row input.wrong { border-color: #ff6b6b; background: #ffe8e8; }
+
+  .answer-input {
+    width: 120px !important;
+    font-size: 1.5em !important;
+    padding: 12px !important;
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+    margin: 15px 0;
+    min-height: 30px;
+  }
+
+  .feedback.correct { color: #43e97b; }
+  .feedback.wrong { color: #ff6b6b; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-row button {
+    padding: 14px 28px;
+    font-size: 1.1em;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-row button:hover { transform: translateY(-2px); }
+
+  .final-score {
+    text-align: center;
+    font-size: 3em;
+    margin: 20px 0;
+  }
+
+  .final-message {
+    text-align: center;
+    font-size: 1.5em;
+    color: #4a3f8a;
+    margin-bottom: 30px;
+  }
+
+  .attempts-info {
+    text-align: center;
+    color: #888;
+    font-size: 0.95em;
+    margin-top: 5px;
+  }
+
+  .hidden { display: none !important; }
+
+  .level-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 15px;
+  }
+
+  .badge-1 { background: #43e97b; }
+  .badge-2 { background: #fa709a; }
+  .badge-3 { background: #a18cd1; }
+
+  .step-label {
+    font-size: 1em;
+    color: #888;
+    text-align: center;
+    margin-top: 15px;
+    font-style: italic;
+  }
+
+  @media (max-width: 500px) {
+    .container { padding: 20px; }
+    h1 { font-size: 1.5em; }
+    .example-title { font-size: 1.6em; }
+    .option-btn { padding: 14px 22px; font-size: 1.2em; }
+    .input-row { font-size: 1.1em; }
+    .input-row input { width: 65px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div id="main-menu">
+    <h1>🧮 Деление двузначного на однозначное</h1>
+    <p class="subtitle">3 класс • Внетабличное деление</p>
+
+    <button class="menu-btn btn-level1" onclick="startLevel(1)">
+       Уровень 1 — Выбери ответ
+      <div style="font-size:0.6em;font-weight:normal;margin-top:5px;opacity:0.9">
+        Дано разложение — найди сумму частных
+      </div>
+    </button>
+
+    <button class="menu-btn btn-level2" onclick="startLevel(2)">
+      ⭐⭐ Уровень 2 — Заполни поля
+      <div style="font-size:0.6em;font-weight:normal;margin-top:5px;opacity:0.9">
+        Разложи число и вычисли пошагово
+      </div>
+    </button>
+
+    <button class="menu-btn btn-level3" onclick="startLevel(3)">
+      ⭐⭐⭐ Уровень 3 — Реши сам
+      <div style="font-size:0.6em;font-weight:normal;margin-top:5px;opacity:0.9">
+        Только пример — найди ответ устно
+      </div>
+    </button>
+  </div>
+
+  <!-- ЭКРАН УРОВНЯ -->
+  <div id="level-screen" class="hidden">
+    <div style="text-align:center">
+      <span class="level-badge" id="level-badge">Уровень 1</span>
+    </div>
+    <div class="progress" id="progress-text">Пример 1 из 10</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+
+    <div class="example-card" id="example-card">
+      <!-- Контент генерируется JS -->
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="attempts-info" id="attempts-info"></div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="goToMenu()" style="margin:0">🏠 В меню</button>
+      <button class="btn-check hidden" id="btn-check" onclick="checkAnswer()">✓ Проверить</button>
+      <button class="btn-next hidden" id="btn-next" onclick="nextExample()">Далее →</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <div id="final-screen" class="hidden">
+    <h1>🎉 Уровень пройден!</h1>
+    <div class="final-score" id="final-score"></div>
+    <div class="final-message" id="final-message"></div>
+    <div class="btn-row" style="flex-direction:column;align-items:center">
+      <button class="menu-btn btn-restart" onclick="restartLevel()" style="max-width:300px">🔄 Начать заново</button>
+      <button class="menu-btn btn-back" onclick="goToMenu()" style="max-width:300px">🏠 В меню</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== БАЗА ПРИМЕРОВ =====
+const allExamples = [
+  { dividend: 70, divisor: 5,  a: 50, b: 20 },
+  { dividend: 72, divisor: 6,  a: 60, b: 12 },
+  { dividend: 85, divisor: 5,  a: 50, b: 35 },
+  { dividend: 39, divisor: 3,  a: 30, b: 9  },
+  { dividend: 51, divisor: 3,  a: 30, b: 21 },
+  { dividend: 64, divisor: 2,  a: 60, b: 4  },
+  { dividend: 96, divisor: 8,  a: 80, b: 16 },
+  { dividend: 32, divisor: 2,  a: 30, b: 2  },
+  { dividend: 90, divisor: 6,  a: 60, b: 30 },
+  { dividend: 24, divisor: 2,  a: 20, b: 4  },
+  { dividend: 57, divisor: 3,  a: 30, b: 27 },
+  { dividend: 72, divisor: 4,  a: 40, b: 32 },
+  { dividend: 48, divisor: 3,  a: 30, b: 18 },
+  { dividend: 84, divisor: 6,  a: 60, b: 24 },
+  { dividend: 45, divisor: 3,  a: 30, b: 15 },
+  { dividend: 42, divisor: 3,  a: 30, b: 12 },
+  { dividend: 38, divisor: 2,  a: 30, b: 8  },
+  { dividend: 84, divisor: 3,  a: 60, b: 24 },
+  { dividend: 75, divisor: 3,  a: 60, b: 15 },
+  { dividend: 58, divisor: 2,  a: 50, b: 8  },
+  { dividend: 48, divisor: 4,  a: 40, b: 8  },
+  { dividend: 95, divisor: 5,  a: 50, b: 45 },
+  { dividend: 62, divisor: 2,  a: 60, b: 2  },
+  { dividend: 80, divisor: 5,  a: 50, b: 30 },
+  { dividend: 91, divisor: 7,  a: 70, b: 21 },
+  { dividend: 96, divisor: 3,  a: 90, b: 6  },
+  { dividend: 72, divisor: 3,  a: 60, b: 12 },
+];
+
+// ===== СОСТОЯНИЕ =====
+let currentLevel = 1;
+let examples = [];
+let currentIndex = 0;
+let correctCount = 0;
+let attempts = 0;
+let answered = false;
+
+// ===== УТИЛИТЫ =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getAnswer(ex) {
+  return (ex.a / ex.divisor) + (ex.b / ex.divisor);
+}
+
+// ===== ЗВУКИ =====
+function playCorrect() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.1 + 0.25);
+      osc.start(ctx.currentTime + i * 0.1);
+      osc.stop(ctx.currentTime + i * 0.1 + 0.25);
+    });
+  } catch(e) {}
+}
+
+function playWrong() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(220, ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.25);
+    osc.type = 'sawtooth';
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function playFinish() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.4);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.4);
+    });
+  } catch(e) {}
+}
+
+// ===== НАВИГАЦИЯ =====
+function showScreen(id) {
+  ['main-menu', 'level-screen', 'final-screen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function goToMenu() {
+  showScreen('main-menu');
+}
+
+// ===== ЗАПУСК УРОВНЯ =====
+function startLevel(level) {
+  currentLevel = level;
+  examples = shuffle(allExamples).slice(0, 10);
+  currentIndex = 0;
+  correctCount = 0;
+  showScreen('level-screen');
+
+  const badge = document.getElementById('level-badge');
+  badge.textContent = `Уровень ${level}`;
+  badge.className = 'level-badge badge-' + level;
+
+  showExample();
+}
+
+function restartLevel() {
+  startLevel(currentLevel);
+}
+
+// ===== ОБНОВЛЕНИЕ ПРОГРЕССА =====
+function updateProgress() {
+  document.getElementById('progress-text').textContent = `Пример ${currentIndex + 1} из 10`;
+  document.getElementById('progress-fill').style.width = ((currentIndex + 1) / 10 * 100) + '%';
+}
+
+// ===== ПОКАЗ ПРИМЕРА =====
+function showExample() {
+  const ex = examples[currentIndex];
+  const answer = getAnswer(ex);
+  attempts = 0;
+  answered = false;
+
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('attempts-info').textContent = '';
+  document.getElementById('btn-check').classList.add('hidden');
+  document.getElementById('btn-next').classList.add('hidden');
+
+  updateProgress();
+
+  const card = document.getElementById('example-card');
+
+  if (currentLevel === 1) {
+    renderLevel1(card, ex, answer);
+  } else if (currentLevel === 2) {
+    renderLevel2(card, ex, answer);
+  } else {
+    renderLevel3(card, ex, answer);
+  }
+}
+
+// ===== УРОВЕНЬ 1: ВЫБЕРИ ОТВЕТ =====
+function renderLevel1(card, ex, answer) {
+  const q1 = ex.a / ex.divisor;
+  const q2 = ex.b / ex.divisor;
+
+  // Генерируем неправильные варианты
+  let options = new Set([answer]);
+  while (options.size < 3) {
+    const offset = Math.floor(Math.random() * 5) - 2; // -2..2
+    const wrong = answer + (offset === 0 ? 1 : offset);
+    if (wrong > 0 && wrong !== answer) options.add(wrong);
+  }
+  options = shuffle([...options]);
+
+  card.innerHTML = `
+    <div class="example-title">${ex.dividend} : ${ex.divisor} = ?</div>
+    <div class="decomposition">
+      <span>${ex.dividend} = ${ex.a} + ${ex.b}</span>
+    </div>
+    <div class="decomposition">
+      ${ex.a} : ${ex.divisor} = <span>${q1}</span>, &nbsp;
+      ${ex.b} : ${ex.divisor} = <span>${q2}</span>
+    </div>
+    <div class="decomposition" style="font-size:1.6em;margin-top:20px">
+      ${q1} + ${q2} = ?
+    </div>
+    <div class="options" id="options-container">
+      ${options.map((opt, i) => `
+        <button class="option-btn" onclick="selectOption(this, ${opt}, ${answer})">${opt}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectOption(btn, value, answer) {
+  if (answered) return;
+
+  const buttons = document.querySelectorAll('.option-btn');
+  const feedback = document.getElementById('feedback');
+  const attemptsInfo = document.getElementById('attempts-info');
+
+  attempts++;
+
+  if (value === answer) {
+    btn.classList.add('correct');
+    buttons.forEach(b => b.style.pointerEvents = 'none');
+    feedback.textContent = '✅ Правильно!';
+    feedback.className = 'feedback correct';
+    correctCount++;
+    answered = true;
+    playCorrect();
+    document.getElementById('btn-next').classList.remove('hidden');
+  } else {
+    btn.classList.add('wrong');
+    btn.style.pointerEvents = 'none';
+    playWrong();
+
+    if (attempts >= 2) {
+      // Показать правильный
+      buttons.forEach(b => {
+        b.style.pointerEvents = 'none';
+        if (parseInt(b.textContent) === answer) b.classList.add('correct');
+      });
+      feedback.textContent = `❌ Правильный ответ: ${answer}`;
+      feedback.className = 'feedback wrong';
+      answered = true;
+      document.getElementById('btn-next').classList.remove('hidden');
+    } else {
+      feedback.textContent = '❌ Неверно. Попробуй ещё раз!';
+      feedback.className = 'feedback wrong';
+      attemptsInfo.textContent = `Осталась попыток: ${2 - attempts}`;
+    }
+  }
+}
+
+// ===== УРОВЕНЬ 2: ЗАПОЛНИ ПОЛЯ =====
+function renderLevel2(card, ex, answer) {
+  card.innerHTML = `
+    <div class="example-title">${ex.dividend} : ${ex.divisor} = ?</div>
+
+    <div class="step-label">Шаг 1. Разложи число на удобные слагаемые:</div>
+    <div class="input-row">
+      <span>${ex.dividend} =</span>
+      <input type="number" id="inp-a" placeholder="?">
+      <span>+</span>
+      <input type="number" id="inp-b" placeholder="?">
+    </div>
+
+    <div class="step-label">Шаг 2. Раздели каждое слагаемое:</div>
+    <div class="input-row">
+      <input type="number" id="inp-a2" placeholder="?">
+      <span>: ${ex.divisor} =</span>
+      <input type="number" id="inp-q1" placeholder="?">
+    </div>
+    <div class="input-row">
+      <input type="number" id="inp-b2" placeholder="?">
+      <span>: ${ex.divisor} =</span>
+      <input type="number" id="inp-q2" placeholder="?">
+    </div>
+
+    <div class="step-label">Шаг 3. Найди сумму:</div>
+    <div class="input-row">
+      <input type="number" id="inp-q1b" placeholder="?">
+      <span>+</span>
+      <input type="number" id="inp-q2b" placeholder="?">
+      <span>=</span>
+      <input type="number" id="inp-answer" class="answer-input" placeholder="?">
+    </div>
+  `;
+
+  document.getElementById('btn-check').classList.remove('hidden');
+}
+
+function checkAnswer() {
+  const ex = examples[currentIndex];
+  const answer = getAnswer(ex);
+  const feedback = document.getElementById('feedback');
+  const attemptsInfo = document.getElementById('attempts-info');
+
+  const inpA  = document.getElementById('inp-a');
+  const inpB  = document.getElementById('inp-b');
+  const inpA2 = document.getElementById('inp-a2');
+  const inpB2 = document.getElementById('inp-b2');
+  const inpQ1 = document.getElementById('inp-q1');
+  const inpQ2 = document.getElementById('inp-q2');
+  const inpQ1b = document.getElementById('inp-q1b');
+  const inpQ2b = document.getElementById('inp-q2b');
+  const inpAns = document.getElementById('inp-answer');
+
+  const vals = {
+    a:  parseInt(inpA.value),
+    b:  parseInt(inpB.value),
+    a2: parseInt(inpA2.value),
+    b2: parseInt(inpB2.value),
+    q1: parseInt(inpQ1.value),
+    q2: parseInt(inpQ2.value),
+    q1b: parseInt(inpQ1b.value),
+    q2b: parseInt(inpQ2b.value),
+    ans: parseInt(inpAns.value),
+  };
+
+  // Сброс стилей
+  document.querySelectorAll('.input-row input').forEach(i => {
+    i.classList.remove('correct', 'wrong');
+  });
+
+  let allCorrect = true;
+  let errors = [];
+
+  // Проверка разложения
+  if (vals.a + vals.b !== ex.dividend) { allCorrect = false; errors.push('Сумма слагаемых должна равняться ' + ex.dividend); }
+  if (vals.a % ex.divisor !== 0) { allCorrect = false; errors.push('Первое слагаемое должно делиться на ' + ex.divisor); }
+  if (vals.b % ex.divisor !== 0) { allCorrect = false; errors.push('Второе слагаемое должно делиться на ' + ex.divisor); }
+
+  // Проверка частных
+  const correctQ1 = ex.a / ex.divisor; // но мы не знаем, какое разложение выбрал ребенок
+  // Ребенок мог выбрать другое разложение! Проверим по его значениям.
+
+  const userQ1 = vals.a / ex.divisor;
+  const userQ2 = vals.b / ex.divisor;
+
+  if (vals.a2 !== vals.a) { allCorrect = false; }
+  if (vals.b2 !== vals.b) { allCorrect = false; }
+  if (vals.q1 !== userQ1) { allCorrect = false; }
+  if (vals.q2 !== userQ2) { allCorrect = false; }
+  if (vals.q1b !== vals.q1) { allCorrect = false; }
+  if (vals.q2b !== vals.q2) { allCorrect = false; }
+  if (vals.ans !== vals.q1 + vals.q2) { allCorrect = false; }
+
+  // Подсветка полей
+  const fields = [
+    { el: inpA,   ok: vals.a + vals.b === ex.dividend && vals.a % ex.divisor === 0 },
+    { el: inpB,   ok: vals.a + vals.b === ex.dividend && vals.b % ex.divisor === 0 },
+    { el: inpA2,  ok: vals.a2 === vals.a },
+    { el: inpB2,  ok: vals.b2 === vals.b },
+    { el: inpQ1,  ok: vals.q1 === userQ1 },
+    { el: inpQ2,  ok: vals.q2 === userQ2 },
+    { el: inpQ1b, ok: vals.q1b === vals.q1 },
+    { el: inpQ2b, ok: vals.q2b === vals.q2 },
+    { el: inpAns, ok: vals.ans === vals.q1 + vals.q2 },
+  ];
+
+  fields.forEach(f => {
+    f.el.classList.add(f.ok ? 'correct' : 'wrong');
+  });
+
+  attempts++;
+
+  if (allCorrect) {
+    feedback.textContent = '✅ Всё правильно!';
+    feedback.className = 'feedback correct';
+    correctCount++;
+    answered = true;
+    playCorrect();
+    document.getElementById('btn-check').classList.add('hidden');
+    document.getElementById('btn-next').classList.remove('hidden');
+    // Блокируем поля
+    document.querySelectorAll('.input-row input').forEach(i => i.disabled = true);
+  } else {
+    playWrong();
+    if (attempts >= 2) {
+      feedback.innerHTML = `❌ Правильное разложение: <b>${ex.dividend} = ${ex.a} + ${ex.b}</b><br>Ответ: <b>${answer}</b>`;
+      feedback.className = 'feedback wrong';
+      answered = true;
+      document.getElementById('btn-check').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+      document.querySelectorAll('.input-row input').forEach(i => i.disabled = true);
+    } else {
+      feedback.textContent = '❌ Есть ошибки. Исправь и попробуй ещё раз!';
+      feedback.className = 'feedback wrong';
+      attemptsInfo.textContent = `Осталась попыток: ${2 - attempts}`;
+    }
+  }
+}
+
+// ===== УРОВЕНЬ 3: РЕШИ САМ =====
+function renderLevel3(card, ex, answer) {
+  card.innerHTML = `
+    <div class="example-title">${ex.dividend} : ${ex.divisor} = ?</div>
+    <div class="step-label">Реши устно и запиши ответ</div>
+    <div class="input-row" style="margin-top:25px">
+      <span style="font-size:1.5em">${ex.dividend} : ${ex.divisor} =</span>
+      <input type="number" id="inp-answer3" class="answer-input" placeholder="?">
+    </div>
+  `;
+
+  document.getElementById('btn-check').classList.remove('hidden');
+}
+
+// Переопределим checkAnswer для уровня 3
+const originalCheckAnswer = checkAnswer;
+checkAnswer = function() {
+  if (currentLevel === 3) {
+    checkLevel3();
+  } else {
+    originalCheckAnswer();
+  }
+};
+
+function checkLevel3() {
+  const ex = examples[currentIndex];
+  const answer = getAnswer(ex);
+  const inp = document.getElementById('inp-answer3');
+  const val = parseInt(inp.value);
+  const feedback = document.getElementById('feedback');
+  const attemptsInfo = document.getElementById('attempts-info');
+
+  attempts++;
+
+  if (val === answer) {
+    inp.classList.add('correct');
+    feedback.textContent = '✅ Правильно!';
+    feedback.className = 'feedback correct';
+    correctCount++;
+    answered = true;
+    playCorrect();
+    inp.disabled = true;
+    document.getElementById('btn-check').classList.add('hidden');
+    document.getElementById('btn-next').classList.remove('hidden');
+  } else {
+    inp.classList.add('wrong');
+    playWrong();
+    if (attempts >= 2) {
+      feedback.textContent = `❌ Правильный ответ: ${answer}`;
+      feedback.className = 'feedback wrong';
+      answered = true;
+      inp.disabled = true;
+      document.getElementById('btn-check').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+    } else {
+      feedback.textContent = '❌ Неверно. Подумай ещё!';
+      feedback.className = 'feedback wrong';
+      attemptsInfo.textContent = `Осталась попыток: ${2 - attempts}`;
+      inp.classList.remove('wrong');
+      inp.value = '';
+      inp.focus();
+    }
+  }
+}
+
+// ===== СЛЕДУЮЩИЙ ПРИМЕР =====
+function nextExample() {
+  currentIndex++;
+  if (currentIndex >= 10) {
+    showFinal();
+  } else {
+    showExample();
+  }
+}
+
+// ===== ФИНАЛЬНЫЙ ЭКРАН =====
+function showFinal() {
+  showScreen('final-screen');
+  playFinish();
+
+  document.getElementById('final-score').textContent = `${correctCount} из 10`;
+
+  let msg = '';
+  if (correctCount >= 9) msg = '🌟 Отлично! Ты мастер деления!';
+  else if (correctCount >= 7) msg = ' Хорошо! Так держать!';
+  else if (correctCount >= 5) msg = '💪 Неплохо, но можно лучше!';
+  else msg = '📚 Попробуй ещё раз — у тебя получится!';
+
+  document.getElementById('final-message').textContent = msg;
+}
+
+// Enter для проверки
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const checkBtn = document.getElementById('btn-check');
+    const nextBtn = document.getElementById('btn-next');
+    if (!checkBtn.classList.contains('hidden')) {
+      checkAnswer();
+    } else if (!nextBtn.classList.contains('hidden')) {
+      nextExample();
+    }
+  }
+});
+</script>
+
+</body>
+</html>
